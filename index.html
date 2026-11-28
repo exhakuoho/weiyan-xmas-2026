@@ -559,6 +559,7 @@ html[data-style=tech] .form-err { background: rgba(255, 61, 110, .14); color: #F
 
 /* 付款／完成視窗 */
 #done .m-body { padding: 44px 36px 36px; text-align: center; justify-items: center; }
+#done .m-body[hidden] { display: none; } /* .m-body 是 grid，會蓋掉 hidden；不加這行「轉帳」和「報名完成」兩塊會同時出現 */
 #done .big { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; font-size: 58px; color: #fff; background: var(--a2); box-shadow: 0 8px 0 rgba(0, 0, 0, .15); }
 html[data-style=tech] #done .big { background: transparent; color: var(--a2); box-shadow: inset 0 0 0 3px var(--a2), 0 0 40px -4px var(--a2); border-radius: 24px; }
 #done .amt { font: 700 48px/1 var(--lfont); color: var(--a1); }
@@ -1885,7 +1886,7 @@ $('#paySend').addEventListener('click', async () => {
   if (!/^\d{5}$/.test(last5)) { showErr($('#payErr'), '請填寫 5 位數字'); $('#last5').focus(); return; }
   try {
     const res = await busy($('#paySend'), '傳送中…', () => api({ action: 'payment', refCode: ctx.refCode, last5 }));
-    $('#m-pay').hidden = true; $('#m-final').hidden = false;
+    $('#m-pay').hidden = true; $('#m-final').hidden = false; $('#done').scrollTop = 0;
     $('#finalMsg').textContent = `已收到 ${ctx.names} 的報名與轉帳資訊。工作人員核對款項後，會寄付款確認信到 ${res.email || ctx.email}（沒看到請檢查垃圾郵件）。活動當天到服務台報到就能開始闖關！`;
     $('#doneRef').textContent = ctx.refCode;
     confetti(200);
