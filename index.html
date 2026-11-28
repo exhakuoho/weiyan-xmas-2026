@@ -7,7 +7,13 @@
 <meta name="description" content="微研 2026 聖誕科技闖關日：聖誕禮物發射站、巨型彈珠台挑戰站、聖誕拼裝大師、聖誕魔法變色藥水、四弦音箱解密站五大關卡。12/19–20 飛米樂高、12/25–27 高科大建工校區，國小二至六年級，每位 NT$800。">
 <meta property="og:title" content="2026 聖誕科技闖關日｜微研 Weiyan 科學教育">
 <meta property="og:description" content="五大科學關卡自由挑戰！12/19–20 飛米樂高、12/25–27 高科大建工校區，國小二至六年級，每位 NT$800。">
-<meta property="og:image" content="img/robot.webp">
+<meta property="og:image" content="https://weiyan-xmas-2026.pages.dev/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://weiyan-xmas-2026.pages.dev/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="img/real/s3-sleigh.webp" fetchpriority="high">
 <meta name="theme-color" content="#B3261E">
 <link rel="icon" href="img/weiyan-symbol-96.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -240,18 +246,28 @@ html[data-style=tech] .cd b { color: #fff; text-shadow: 0 0 14px var(--a4); }
 .hero-art .hud .spinB { animation: spin 14s linear infinite reverse; transform-origin: 50% 50%; }
 .hero-art .scan { position: absolute; left: 8%; right: 8%; height: 2px; top: 10%; background: linear-gradient(90deg, transparent, #2FE6FF, transparent); box-shadow: 0 0 18px #2FE6FF; animation: scan 3.2s ease-in-out infinite; }
 @keyframes scan { 50% { top: 88%; } }
-.hero-art .robot { position: relative; width: 112%; max-width: none; z-index: 2; transform: translate3d(var(--px, 0), var(--py, 0), 60px); transition: transform .2s linear; filter: drop-shadow(0 30px 30px rgba(120, 50, 10, .3)); animation: bob 4s ease-in-out infinite; }
-html[data-style=tech] .hero-art .robot { filter: drop-shadow(0 0 30px rgba(47, 230, 255, .35)) saturate(1.1); }
-@keyframes bob { 50% { translate: 0 -14px; } }
-.orbit { position: absolute; inset: -2%; z-index: 3; animation: spin 28s linear infinite; pointer-events: none; }
-.orbit span { position: absolute; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: 0 6px 0 #F0D2AE, 0 12px 20px rgba(150, 70, 20, .2); color: var(--a1); font-size: 30px; animation: spin 28s linear infinite reverse; }
-.orbit span:nth-child(1) { top: 0; left: 50%; margin-left: -32px; }
-.orbit span:nth-child(2) { bottom: 8%; left: 2%; color: var(--a2); }
-.orbit span:nth-child(3) { bottom: 8%; right: 2%; color: var(--a3); }
+/* 首頁實拍照片牌堆：最前面一張每 3.6 秒換下一張 */
+.deck { position: absolute; inset: 0; z-index: 2; transform: translate3d(var(--px, 0), var(--py, 0), 0); transition: transform .2s linear; }
+.ph { position: absolute; left: 50%; top: 50%; width: 62%; aspect-ratio: 4 / 5.3; margin: 0; padding: 10px 10px 46px; border: 0; cursor: zoom-in; background: #fff; border-radius: 18px; box-shadow: 0 6px 0 #EDD2B2, 0 28px 50px -16px rgba(120, 50, 10, .5);
+  transform: translate(-50%, -50%) translate(var(--x, 0), var(--y, 0)) rotate(var(--r, 0deg)) scale(var(--s, 1)); opacity: var(--o, 1); z-index: var(--z, 1);
+  transition: transform .9s var(--ease), opacity .9s var(--ease); }
+.ph img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; background: #F3E6D6; }
+.ph figcaption { position: absolute; left: 12px; right: 12px; bottom: 11px; font-weight: 900; font-size: 16px; line-height: 1.4; color: var(--ink); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph figcaption b { color: var(--a1); margin-right: 6px; }
+.ph[data-pos="0"] { --r: -2deg; --z: 3; }
+.ph[data-pos="1"] { --x: 30%; --y: -5%; --r: 9deg; --s: .84; --z: 2; }
+.ph[data-pos="2"] { --x: -30%; --y: 4%; --r: -10deg; --s: .82; --z: 1; }
+.ph[data-pos="out"] { --x: -95%; --y: 14%; --r: -26deg; --s: .9; --o: 0; --z: 4; }
+.ph[data-pos="h"] { --x: 34%; --r: 14deg; --s: .7; --o: 0; --z: 0; pointer-events: none; }
+html[data-style=tech] .ph { background: #06142E; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--a4), 0 0 34px rgba(47, 230, 255, .32); }
+html[data-style=tech] .ph img { border-radius: 4px; }
+html[data-style=tech] .ph figcaption { color: var(--a4); font-size: 14px; letter-spacing: .06em; }
+html[data-style=tech] .ph figcaption b { color: var(--a2); }
+.real-tag .ico { color: var(--a1); }
 .float-tag { position: absolute; z-index: 4; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 16px; font-weight: 900; font-size: 17px; background: var(--surface); box-shadow: var(--shadow); animation: floaty 5s ease-in-out infinite; transform: translate3d(var(--tx, 0), var(--ty, 0), 0); }
 .float-tag .ico { color: var(--a1); font-size: 22px; }
-.float-tag.t1 { top: 8%; left: -4%; }
-.float-tag.t2 { bottom: 12%; right: -4%; animation-delay: -2.5s; }
+.float-tag.t1 { top: 3%; left: -2%; }
+.float-tag.t2 { bottom: 0; right: -4%; animation-delay: -2.5s; }
 .float-tag.t2 .ico { color: var(--a2); }
 html[data-style=tech] .float-tag { border-radius: 6px; background: rgba(4, 14, 34, .85); box-shadow: inset 0 0 0 1px var(--a4), 0 0 20px rgba(47, 230, 255, .3); font-family: 'Orbitron', 'Noto Sans TC'; font-size: 14px; letter-spacing: .08em; color: var(--a4); }
 html[data-style=tech] .float-tag .ico { color: var(--a2); }
@@ -364,6 +380,31 @@ html[data-style=tech] .fstep .n .ico { transform: rotate(-45deg); }
 .fstep h3 { margin: 0 0 6px; font: 400 28px var(--hfont); }
 html[data-style=tech] .fstep h3 { font-family: 'Noto Sans TC'; font-weight: 900; }
 .fstep p { margin: 0; color: var(--ink2); font-size: 18px; }
+
+/* 實拍花絮 */
+.gal { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 210px; grid-auto-flow: dense; gap: 16px; }
+.gal figure { margin: 0; position: relative; border-radius: var(--r-sm); overflow: hidden; box-shadow: var(--shadow); background: var(--surface2); }
+.gal button { all: unset; display: block; width: 100%; height: 100%; cursor: zoom-in; }
+.gal button:focus-visible { outline: 3px solid var(--a1); outline-offset: -3px; }
+.gal img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
+.gal figure:hover img { transform: scale(1.06); }
+.gal .tall { grid-row: span 2; }
+.gal .wide { grid-column: span 2; }
+.gal figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 14px 10px; font-weight: 900; font-size: 15px; color: #fff; background: linear-gradient(transparent, rgba(20, 8, 0, .72)); pointer-events: none; }
+.gal figcaption b { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 99px; font-size: 13px; background: var(--c, var(--a1)); }
+html[data-style=tech] .gal figure { box-shadow: inset 0 0 0 1px var(--line), 0 0 24px rgba(47, 230, 255, .18); }
+html[data-style=tech] .gal figcaption { background: linear-gradient(transparent, rgba(2, 8, 20, .85)); }
+.gal-note { margin: 22px auto 0; text-align: center; color: var(--ink2); font-size: 16px; }
+dialog.lb { width: fit-content; min-width: min(460px, calc(100% - 24px)); max-width: min(1100px, calc(100% - 24px)); background: #120A05; color: #fff; overflow: hidden; }
+dialog.lb figure { margin: 0; position: relative; }
+dialog.lb img { display: block; width: auto; max-width: 100%; height: min(calc(100dvh - 110px), 1800px); margin: 0 auto; object-fit: contain; background: #120A05; }
+dialog.lb figcaption { padding: 14px 64px 16px 20px; font-weight: 700; font-size: 17px; }
+.lb-nav { position: absolute; top: 50%; translate: 0 -50%; z-index: 5; width: 52px; height: 52px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; font-size: 24px; background: rgba(255, 255, 255, .9); color: #3A2214; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
+.lb-nav.prev { left: 12px; } .lb-nav.next { right: 12px; }
+.lb-nav.prev .ico { transform: scaleX(-1); }
+.lb-count { position: absolute; right: 20px; bottom: 16px; font: 700 14px var(--lfont); opacity: .7; }
+.st .real { position: absolute; left: 14px; bottom: 12px; z-index: 2; display: inline-flex; gap: 5px; align-items: center; padding: 4px 10px; border-radius: 99px; font-size: 13px; font-weight: 900; background: rgba(255, 255, 255, .92); color: #3A2214; }
+html[data-style=tech] .st .real { background: rgba(4, 14, 34, .85); color: var(--a4); box-shadow: inset 0 0 0 1px var(--a4); border-radius: 6px; }
 .free-note { margin-top: 40px; padding: 24px 28px; display: flex; gap: 18px; align-items: center; }
 .free-note .ico { font-size: 54px; color: var(--a2); }
 .free-note b { font-size: 22px; }
@@ -619,8 +660,13 @@ footer small { color: var(--ink2); font-size: 15px; }
   .reg-steps { grid-template-columns: 1fr; }
   .mobile-cta { display: block; }
   .float-tag { font-size: 14px; padding: 8px 12px; }
-  .float-tag.t1 { left: 0; } .float-tag.t2 { right: 0; }
-  .orbit span { width: 50px; height: 50px; font-size: 24px; margin-left: -25px !important; }
+  .float-tag.t1 { left: 0; } .float-tag.t2 { right: 0; bottom: -7%; }
+  .ph { width: 64%; padding: 7px 7px 36px; }
+  .ph figcaption { font-size: 13px; bottom: 9px; }
+  .gal { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 150px; gap: 10px; }
+  .gal .wide { grid-column: span 2; }
+  .gal figcaption { font-size: 13px; padding: 22px 10px 8px; }
+  .lb-nav { width: 42px; height: 42px; }
   .cd { min-width: 0; flex: 1; } .cd b { font-size: 34px; }
   .mascots img { width: 42%; }
   .free-note { flex-direction: column; text-align: center; }
@@ -730,7 +776,7 @@ footer small { color: var(--ink2); font-size: 15px; }
   <div class="wrap nav-in">
     <a class="brand" href="#top"><img src="img/weiyan-symbol-96.webp" alt="微研"><span>微研 WEIYAN<small class="only-c">CHRISTMAS LAB</small><small class="only-t">XMAS // LAB 2026</small></span></a>
     <nav class="nav-links" aria-label="主要導覽">
-      <a href="#missions">五大關卡</a><a href="#lab">藥水實驗室</a><a href="#flow">闖關流程</a><a href="#info">活動資訊</a><a href="#faq">常見問題</a>
+      <a href="#missions">五大關卡</a><a href="#photos">實拍花絮</a><a href="#lab">藥水實驗室</a><a href="#flow">闖關流程</a><a href="#info">活動資訊</a><a href="#faq">常見問題</a>
     </nav>
     <div class="switch" role="group" aria-label="切換網頁風格">
       <span class="knob" aria-hidden="true"></span>
@@ -778,9 +824,8 @@ footer small { color: var(--ink2); font-size: 15px; }
           </svg>
           <div class="scan"></div>
         </div>
-        <img class="robot" id="robot" src="img/robot.webp" alt="戴著馴鹿角的聖誕機器人開著自走車，載著禮物、彈珠台與音樂寶箱">
-        <div class="orbit only-c" aria-hidden="true"><span><svg class="ico"><use href="#i-star"/></svg></span><span><svg class="ico"><use href="#i-tree"/></svg></span><span><svg class="ico"><use href="#i-bell"/></svg></span></div>
-        <span class="float-tag t1"><svg class="ico"><use href="#i-gift"/></svg><span class="only-c">禮物發射中！</span><span class="only-t">GIFT LAUNCHER: ON</span></span>
+        <div class="deck" id="deck" role="region" aria-roledescription="輪播" aria-label="活動籌備實拍照片"></div>
+        <span class="float-tag t1 real-tag"><svg class="ico"><use href="#i-camera"/></svg><span class="only-c">真實試作實拍</span><span class="only-t">REAL PHOTOS // LIVE</span></span>
         <span class="float-tag t2"><svg class="ico"><use href="#i-spark"/></svg><span class="only-c">5 關等你解鎖</span><span class="only-t">5 / 5 UNLOCKED</span></span>
       </div>
     </div>
@@ -824,6 +869,30 @@ footer small { color: var(--ink2); font-size: 15px; }
         <a href="#register" class="btn" data-close-go><svg class="ico"><use href="#i-ticket"/></svg>我要來挑戰</a>
       </div>
     </div>
+  </dialog>
+
+  <!-- ================== 實拍花絮 ================== -->
+  <section id="photos" style="padding-top:20px">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="kicker"><span class="only-c">✦ Real Photos ✦</span><span class="only-t">FIELD LOG // REAL</span></span>
+        <h2>關卡<span class="grad">真實試作照片</span></h2>
+        <p>工作人員正在一關一關試玩、調整，這些都是籌備時的實拍！</p>
+      </div>
+      <div class="gal" id="gal"></div>
+      <p class="gal-note">點照片可以放大看；活動當天的道具與材料以現場為準。</p>
+    </div>
+  </section>
+
+  <dialog class="modal lb" id="lb" aria-label="實拍照片">
+    <button class="mclose" type="button" data-close aria-label="關閉"><svg class="ico"><use href="#i-x"/></svg></button>
+    <figure>
+      <button class="lb-nav prev" type="button" data-lb="-1" aria-label="上一張"><svg class="ico"><use href="#i-arrow"/></svg></button>
+      <img id="lbImg" alt="">
+      <button class="lb-nav next" type="button" data-lb="1" aria-label="下一張"><svg class="ico"><use href="#i-arrow"/></svg></button>
+      <figcaption id="lbCap"></figcaption>
+      <span class="lb-count" id="lbCount"></span>
+    </figure>
   </dialog>
 
   <!-- ================== 藥水實驗室 ================== -->
@@ -899,7 +968,7 @@ footer small { color: var(--ink2); font-size: 15px; }
         </div>
         <div class="fstep" data-reveal style="--c:var(--a4);--d:.3s">
           <div class="n"><svg class="ico"><use href="#i-gift"/></svg></div>
-          <div class="pic only-c"><img src="img/cute/takehome.webp" alt="孩子帶著薑餅屋、禮物與特調飲料" loading="lazy"></div>
+          <div class="pic only-c"><img src="img/real/gb-hands.webp" alt="裝飾完成的薑餅人（試作實拍）" loading="lazy" style="object-position:50% 40%"></div>
           <h3>帶回驚喜</h3><p>特調飲料和兌換的禮物通通帶回家；第 5 關解鎖成功，再送薑餅人材料包！</p>
         </div>
       </div>
@@ -1061,7 +1130,7 @@ footer small { color: var(--ink2); font-size: 15px; }
         <a class="btn sm ghost" href="#register"><svg class="ico"><use href="#i-ticket"/></svg>回到報名表</a>
       </div>
       <div>2026 聖誕科技闖關日・12/19–20 飛米樂高・12/25–27 高科大建工校區行政大樓</div>
-      <small>圖片為活動情境示意。© 2026 微研 Weiyan 科學教育</small>
+      <small>標示「實拍」的照片為關卡籌備試作實拍，其餘插圖為活動情境示意；活動當天的道具與材料以現場為準。© 2026 微研 Weiyan 科學教育</small>
     </div>
   </div>
 </footer>
@@ -1139,13 +1208,42 @@ const STATIONS = [
 ];
 const stColor = s => style() === 'tech' ? s.ct : s.c;
 
+/* ================== 實拍照片 ==================
+   f：img/real/<f>.webp（小圖）與 img/real/full/<f>.webp（放大圖）
+   st：第幾關（0＝不屬於關卡）；hero：首頁牌堆的順序；cls：花絮版面的大小（tall 直長／wide 橫寬） */
+const PHOTOS = [
+  { "f": "s3-sleigh", "st": 3, "hero": 1, "cls": "tall", "short": "拼好的馴鹿雪橇", "cap": "3D 列印 Kit Card 拼出來的聖誕老人馴鹿雪橇", "pos": "50% 62%" },
+  { "f": "s3-plate", "st": 3, "cls": "tall", "short": "列印好的零件板", "cap": "剛從 3D 列印機拿下來的 Kit Card 零件板" },
+  { "f": "s3-cut", "st": 3, "cls": "tall", "short": "把零件拆下來", "cap": "用斜口鉗把零件一片片從框架上拆下來" },
+  { "f": "s3-build", "st": 3, "cls": "tall", "short": "一塊塊組起來", "cap": "把零件一塊塊插起來，馴鹿雪橇慢慢成形" },
+  { "f": "s3-parts", "st": 3, "cls": "wide", "short": "雪橇和馴鹿的零件", "cap": "Kit Card 零件：馴鹿、雪橇、聖誕老人都在同一張板子上", "pos": "50% 40%" },
+  { "f": "s3-train", "st": 3, "hero": 5, "cls": "tall", "short": "薑餅小火車", "cap": "另一款 Kit Card：薑餅小火車", "pos": "50% 62%" },
+  { "f": "s4-pour", "st": 4, "cls": "tall", "short": "倒入蝶豆花汁", "cap": "把蝶豆花汁倒進杯子，準備開始調色" },
+  { "f": "s4-tubes", "st": 4, "hero": 7, "cls": "tall", "short": "試管裡的變色", "cap": "加入酸性的雪碧，試管裡的蝶豆花汁變成紫紅色", "pos": "50% 70%" },
+  { "f": "s4-cups", "st": 4, "hero": 3, "cls": "tall", "short": "調出藍、紫、粉紅", "cap": "同一種蝶豆花汁，調出藍色、紫色、粉紅色", "pos": "50% 62%" },
+  { "f": "s4-purple", "st": 4, "cls": "tall", "short": "紫色特調", "cap": "調好的紫色特調飲料", "pos": "50% 70%" },
+  { "f": "s5-strings", "st": 5, "hero": 4, "cls": "tall", "short": "四弦音箱", "cap": "四弦音箱：每條弦代表一個數字，聽聲音找出密碼", "pos": "50% 40%" },
+  { "f": "s5-print", "st": 5, "cls": "wide", "short": "寶箱框架列印中", "cap": "寶箱的金色框架正在 3D 列印" },
+  { "f": "s5-chest", "st": 5, "hero": 6, "cls": "tall", "short": "密碼寶箱", "cap": "解出四位數密碼，就能打開這個寶箱", "pos": "50% 45%" },
+  { "f": "gb-pipe", "st": 5, "tag": "第 5 關獎勵", "cls": "tall", "short": "擠糖霜裝飾", "cap": "到販售區用糖漿幫薑餅人畫上表情和衣服", "pos": "50% 45%" },
+  { "f": "gb-done", "st": 5, "tag": "第 5 關獎勵", "hero": 2, "cls": "tall", "short": "裝飾好的薑餅人", "cap": "用紅、綠、白糖漿裝飾好的薑餅人", "pos": "50% 60%" },
+  { "f": "gb-hands", "st": 5, "tag": "第 5 關獎勵", "cls": "tall", "short": "帶回家的薑餅人", "cap": "裝飾完成的薑餅人，可以帶回家", "pos": "50% 40%" }
+];
+const HERO = PHOTOS.filter(p => p.hero).sort((a, b) => a.hero - b.hero);
+const photoTag = p => p.tag || (p.st ? `第 ${p.st} 關` : '籌備');
+// 關卡卡片：有實拍照片的關卡改用實拍（第 1、2 關還沒有實拍，先用插圖）
+Object.assign(STATIONS[2], { photo: 's3-sleigh', pos: '50% 66%' });
+Object.assign(STATIONS[3], { photo: 's4-cups', pos: '50% 64%' });
+Object.assign(STATIONS[4], { photo: 's5-strings', pos: '50% 42%' });
+
 function renderStations() {
   $('#stations').innerHTML = STATIONS.map((s, i) => `
     <button class="st card" type="button" data-st="${i}" data-tilt data-reveal style="--c:${stColor(s)};--d:${i * .08}s" aria-label="查看第 ${i + 1} 關：${s.name}">
       <span class="glare"></span>
       <span class="pic">
-        <img class="only-c" src="img/cute/st${i + 1}.webp" alt="" loading="lazy">
-        <img class="only-t" src="img/tech/st${i + 1}.webp" alt="" loading="lazy">
+        ${s.photo ? `<img src="img/real/${s.photo}.webp" alt="" loading="lazy" style="object-position:${s.pos || '50% 50%'}">
+        <span class="real"><svg class="ico"><use href="#i-camera"/></svg>試作實拍</span>` : `<img class="only-c" src="img/cute/st${i + 1}.webp" alt="" loading="lazy">
+        <img class="only-t" src="img/tech/st${i + 1}.webp" alt="" loading="lazy">`}
         <span class="num">${i + 1}</span>
         <span class="badge"><svg class="ico"><use href="#i-clock"/></svg>約 5 分鐘</span>
       </span>
@@ -1160,8 +1258,9 @@ function paintStations() { $$('.st').forEach((b, i) => b.style.setProperty('--c'
 function openStation(i) {
   const s = STATIONS[i], m = $('#stModal');
   m.style.setProperty('--c', stColor(s));
-  $('#stImg').src = `img/${style()}/st${i + 1}.webp`;
-  $('#stImg').alt = s.name;
+  $('#stImg').src = s.photo ? `img/real/full/${s.photo}.webp` : `img/${style()}/st${i + 1}.webp`;
+  $('#stImg').style.objectPosition = s.photo ? (s.pos || '') : '';
+  $('#stImg').alt = s.photo ? `${s.name} 試作實拍` : s.name;
   $('#stKick').textContent = style() === 'tech' ? `MISSION 0${i + 1}` : `第 ${i + 1} 關`;
   $('#stTitle').textContent = s.name;
   $('#stDesc').textContent = s.desc;
@@ -1217,15 +1316,77 @@ function renderTicker() {
   $('#ticker').innerHTML = one + one;
 }
 
-renderStations(); renderVenues(); renderFaq(); renderTicker();
+/* ================== 首頁實拍牌堆／花絮／放大檢視 ================== */
+function renderDeck() {
+  $('#deck').innerHTML = HERO.map((p, i) => `
+    <figure class="ph" data-pos="${i < 3 ? i : 'h'}" ${i < 3 ? '' : 'aria-hidden="true"'}>
+      <button type="button" data-photo="${PHOTOS.indexOf(p)}" aria-label="放大看：${p.cap}" style="all:unset;display:block;width:100%;height:100%;cursor:zoom-in" ${i < 3 ? '' : 'tabindex="-1"'}>
+        <img src="img/real/${p.f}.webp" alt="${p.cap}" ${i < 3 ? 'fetchpriority="high"' : 'loading="lazy"'} style="object-position:${p.pos || '50% 50%'}">
+      </button>
+      <figcaption><b>${photoTag(p)}</b>${p.short || p.cap}</figcaption>
+    </figure>`).join('');
+}
+let deckTimer = 0;
+function startDeck() {
+  const cards = $$('#deck .ph');
+  if (cards.length < 4 || reduce) return;
+  let front = 0, paused = false;
+  const deck = $('#deck');
+  deck.addEventListener('pointerenter', () => paused = true);
+  deck.addEventListener('pointerleave', () => paused = false);
+  deck.addEventListener('focusin', () => paused = true);
+  deck.addEventListener('focusout', () => paused = false);
+  deckTimer = setInterval(() => {
+    if (paused || document.hidden) return;
+    const n = cards.length, old = front;
+    front = (front + 1) % n;
+    cards.forEach((c, i) => {
+      const k = (i - front + n) % n;
+      const pos = i === old ? 'out' : k < 3 ? String(k) : 'h';
+      c.dataset.pos = pos;
+      c.setAttribute('aria-hidden', k < 3 ? 'false' : 'true');
+      const b = c.querySelector('button'); if (k < 3) b.removeAttribute('tabindex'); else b.tabIndex = -1;
+    });
+    // 飛出去的那張動畫結束後放回牌堆最底下
+    setTimeout(() => { if (cards[old].dataset.pos === 'out') cards[old].dataset.pos = 'h'; }, 950);
+  }, 3600);
+}
+function renderGallery() {
+  $('#gal').innerHTML = PHOTOS.filter(p => p.gal !== false).map((p, i) => `
+    <figure class="${p.cls || ''}" data-reveal style="--d:${(i % 4) * .06}s;--c:${p.st ? STATIONS[p.st - 1].c : 'var(--a1)'}">
+      <button type="button" data-photo="${PHOTOS.indexOf(p)}" aria-label="放大看：${p.cap}">
+        <img src="img/real/${p.f}.webp" alt="${p.cap}" loading="lazy" style="object-position:${p.pos || '50% 50%'}">
+      </button>
+      <figcaption><b>${photoTag(p)}</b>${p.short || p.cap}</figcaption>
+    </figure>`).join('');
+}
+const LB_LIST = PHOTOS.filter(p => p.gal !== false);
+let lbAt = 0;
+function showPhoto(i) {
+  lbAt = (i + LB_LIST.length) % LB_LIST.length;
+  const p = LB_LIST[lbAt];
+  $('#lbImg').src = `img/real/full/${p.f}.webp`; $('#lbImg').alt = p.cap;
+  $('#lbCap').textContent = `${photoTag(p)}｜${p.cap}`;
+  $('#lbCount').textContent = `${lbAt + 1} / ${LB_LIST.length}`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-photo]'); if (!b) return;
+  const p = PHOTOS[+b.dataset.photo], i = LB_LIST.indexOf(p);
+  showPhoto(i < 0 ? 0 : i); if (!$('#lb').open) $('#lb').showModal();
+});
+$$('[data-lb]').forEach(b => b.addEventListener('click', () => showPhoto(lbAt + +b.dataset.lb)));
+$('#lb').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') showPhoto(lbAt - 1); if (e.key === 'ArrowRight') showPhoto(lbAt + 1); });
+
+renderStations(); renderVenues(); renderFaq(); renderTicker(); renderDeck(); renderGallery();
 
 /* ================== 載入畫面 ================== */
 const loader = $('#loader');
 (function runLoader() {
-  const t0 = performance.now(), MIN = reduce ? 200 : 1900;
-  let loaded = document.readyState === 'complete', pct = 0;
-  addEventListener('load', () => loaded = true);
-  setTimeout(() => loaded = true, 5000); // 網路慢時最多等 5 秒
+  // 只等首頁牌堆最前面 3 張實拍照片載好就進場，不用等整頁（一打開就看到真實照片）
+  const t0 = performance.now(), MIN = reduce ? 150 : 600;
+  let loaded = false, pct = 0;
+  Promise.all($$('#deck .ph[data-pos="0"] img, #deck .ph[data-pos="1"] img, #deck .ph[data-pos="2"] img').map(im => im.decode ? im.decode().catch(() => {}) : null)).then(() => loaded = true);
+  setTimeout(() => loaded = true, 3000); // 網路慢時最多等 3 秒
   // 可愛風：飄雪
   const fl = $('.ld-flakes');
   for (let i = 0; i < 18; i++) {
@@ -1238,10 +1399,11 @@ const loader = $('#loader');
   const seg = $('#ldSeg'); seg.innerHTML = '<i></i>'.repeat(20);
   const lines = ['> BOOT WEIYAN://XMAS-LAB', '> LOADING 5 MISSIONS ........ ', '> CALIBRATING SNOW PHYSICS ... ', '> SYNC GIFT LAUNCHER ......... ', '> ACCESS GRANTED_'];
   const term = $('#ldTerm');
-  // 進度依「經過時間」計算，背景分頁降頻時也不會卡住；最多 8 秒一定進場
+  // 進度依「經過時間」計算，背景分頁降頻時也不會卡住；最多 4 秒一定進場
   let doneAt = 0, p0 = 0, finished = false;
-  setTimeout(() => { if (!finished) { pct = 100; paint(); finish(); } }, 8000);
+  setTimeout(() => { if (!finished) { pct = 100; paint(); finish(); } }, 4000);
   function tick(now) {
+    if (finished) return; // 背景分頁時 8 秒保險已經進場，之後才排到的畫格不用再畫（載入畫面已移除）
     const el = now - t0;
     if (loaded && el > MIN && !doneAt) { doneAt = now; p0 = pct; }
     pct = doneAt ? p0 + (100 - p0) * Math.min(1, (now - doneAt) / 450) : 90 * (1 - Math.exp(-el / 1400));
@@ -1249,6 +1411,7 @@ const loader = $('#loader');
     if (pct < 100) requestAnimationFrame(tick); else finish();
   }
   function paint() {
+    if (!document.contains(loader)) return;
     const p = Math.round(pct);
     $('#ldBarC').style.width = p + '%'; $('#ldPctC').textContent = p;
     $('#ldPctT').textContent = String(p).padStart(3, '0');
@@ -1263,6 +1426,7 @@ const loader = $('#loader');
       document.body.classList.remove('loading');
       document.body.classList.add('go');
       typeLine();
+      startDeck();
       setTimeout(() => loader.remove(), 1000);
     }, reduce ? 0 : 260);
   }
@@ -1417,8 +1581,8 @@ if (fine && !reduce) {
     const art = $('#heroArt').getBoundingClientRect();
     if (art.bottom > 0) {
       const dx = (e.clientX / innerWidth - .5), dy = (e.clientY / innerHeight - .5);
-      $('#robot').style.setProperty('--px', dx * -26 + 'px'); $('#robot').style.setProperty('--py', dy * -20 + 'px');
-      $$('.float-tag').forEach((t, i) => { t.style.setProperty('--tx', dx * (i ? 40 : -34) + 'px'); t.style.setProperty('--ty', dy * (i ? 30 : -26) + 'px'); });
+      $('#deck').style.setProperty('--px', dx * -18 + 'px'); $('#deck').style.setProperty('--py', dy * -14 + 'px');
+      $$('.float-tag, .real-tag').forEach((t, i) => { t.style.setProperty('--tx', dx * (i ? 40 : -34) + 'px'); t.style.setProperty('--ty', dy * (i ? 30 : -26) + 'px'); });
     }
   }, { passive: true });
   document.addEventListener('pointerleave', () => $$('[data-tilt]').forEach(c => c.style.transform = ''));
