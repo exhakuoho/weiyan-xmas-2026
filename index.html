@@ -1213,26 +1213,28 @@ const stColor = s => style() === 'tech' ? s.ct : s.c;
    f：img/real/<f>.webp（小圖）與 img/real/full/<f>.webp（放大圖）
    st：第幾關（0＝不屬於關卡）；hero：首頁牌堆的順序；cls：花絮版面的大小（tall 直長／wide 橫寬） */
 const PHOTOS = [
-  { "f": "s3-sleigh", "st": 3, "hero": 1, "cls": "tall", "short": "拼好的馴鹿雪橇", "cap": "3D 列印 Kit Card 拼出來的聖誕老人馴鹿雪橇", "pos": "50% 62%" },
+  { "f": "s1-launcher", "st": 1, "hero": 3, "cls": "tall", "short": "發射器自走車", "cap": "裝了發射筒的自走車，瞄準後方的聖誕標靶", "pos": "50% 55%" },
+  { "f": "s3-sleigh", "st": 3, "hero": 1, "cls": "tall wide", "short": "拼好的馴鹿雪橇", "cap": "3D 列印 Kit Card 拼出來的聖誕老人馴鹿雪橇", "pos": "50% 62%" },
   { "f": "s3-plate", "st": 3, "cls": "tall", "short": "列印好的零件板", "cap": "剛從 3D 列印機拿下來的 Kit Card 零件板" },
   { "f": "s3-cut", "st": 3, "cls": "tall", "short": "把零件拆下來", "cap": "用斜口鉗把零件一片片從框架上拆下來" },
   { "f": "s3-build", "st": 3, "cls": "tall", "short": "一塊塊組起來", "cap": "把零件一塊塊插起來，馴鹿雪橇慢慢成形" },
   { "f": "s3-parts", "st": 3, "cls": "wide", "short": "雪橇和馴鹿的零件", "cap": "Kit Card 零件：馴鹿、雪橇、聖誕老人都在同一張板子上", "pos": "50% 40%" },
-  { "f": "s3-train", "st": 3, "hero": 5, "cls": "tall", "short": "薑餅小火車", "cap": "另一款 Kit Card：薑餅小火車", "pos": "50% 62%" },
+  { "f": "s3-train", "st": 3, "hero": 6, "cls": "tall", "short": "薑餅小火車", "cap": "另一款 Kit Card：薑餅小火車", "pos": "50% 62%" },
   { "f": "s4-pour", "st": 4, "cls": "tall", "short": "倒入蝶豆花汁", "cap": "把蝶豆花汁倒進杯子，準備開始調色" },
-  { "f": "s4-tubes", "st": 4, "hero": 7, "cls": "tall", "short": "試管裡的變色", "cap": "加入酸性的雪碧，試管裡的蝶豆花汁變成紫紅色", "pos": "50% 70%" },
-  { "f": "s4-cups", "st": 4, "hero": 3, "cls": "tall", "short": "調出藍、紫、粉紅", "cap": "同一種蝶豆花汁，調出藍色、紫色、粉紅色", "pos": "50% 62%" },
+  { "f": "s4-tubes", "st": 4, "hero": 8, "cls": "tall", "short": "試管裡的變色", "cap": "加入酸性的雪碧，試管裡的蝶豆花汁變成紫紅色", "pos": "50% 70%" },
+  { "f": "s4-cups", "st": 4, "hero": 4, "cls": "tall", "short": "調出藍、紫、粉紅", "cap": "同一種蝶豆花汁，調出藍色、紫色、粉紅色", "pos": "50% 62%" },
   { "f": "s4-purple", "st": 4, "cls": "tall", "short": "紫色特調", "cap": "調好的紫色特調飲料", "pos": "50% 70%" },
-  { "f": "s5-strings", "st": 5, "hero": 4, "cls": "tall", "short": "四弦音箱", "cap": "四弦音箱：每條弦代表一個數字，聽聲音找出密碼", "pos": "50% 40%" },
+  { "f": "s5-strings", "st": 5, "hero": 5, "cls": "tall", "short": "四弦音箱", "cap": "四弦音箱：每條弦代表一個數字，聽聲音找出密碼", "pos": "50% 40%" },
   { "f": "s5-print", "st": 5, "cls": "wide", "short": "寶箱框架列印中", "cap": "寶箱的金色框架正在 3D 列印" },
-  { "f": "s5-chest", "st": 5, "hero": 6, "cls": "tall", "short": "密碼寶箱", "cap": "解出四位數密碼，就能打開這個寶箱", "pos": "50% 45%" },
+  { "f": "s5-chest", "st": 5, "hero": 7, "cls": "tall", "short": "密碼寶箱", "cap": "解出四位數密碼，就能打開這個寶箱", "pos": "50% 45%" },
   { "f": "gb-pipe", "st": 5, "tag": "第 5 關獎勵", "cls": "tall", "short": "擠糖霜裝飾", "cap": "到販售區用糖漿幫薑餅人畫上表情和衣服", "pos": "50% 45%" },
   { "f": "gb-done", "st": 5, "tag": "第 5 關獎勵", "hero": 2, "cls": "tall", "short": "裝飾好的薑餅人", "cap": "用紅、綠、白糖漿裝飾好的薑餅人", "pos": "50% 60%" },
   { "f": "gb-hands", "st": 5, "tag": "第 5 關獎勵", "cls": "tall", "short": "帶回家的薑餅人", "cap": "裝飾完成的薑餅人，可以帶回家", "pos": "50% 40%" }
 ];
 const HERO = PHOTOS.filter(p => p.hero).sort((a, b) => a.hero - b.hero);
 const photoTag = p => p.tag || (p.st ? `第 ${p.st} 關` : '籌備');
-// 關卡卡片：有實拍照片的關卡改用實拍（第 1、2 關還沒有實拍，先用插圖）
+// 關卡卡片：有實拍照片的關卡改用實拍（第 2 關還沒有實拍，先用插圖）
+Object.assign(STATIONS[0], { photo: 's1-launcher', pos: '50% 62%' });
 Object.assign(STATIONS[2], { photo: 's3-sleigh', pos: '50% 66%' });
 Object.assign(STATIONS[3], { photo: 's4-cups', pos: '50% 64%' });
 Object.assign(STATIONS[4], { photo: 's5-strings', pos: '50% 42%' });
