@@ -533,6 +533,14 @@ html[data-style=tech] .kid-h b { font-family: 'Noto Sans TC'; font-weight: 900; 
 .quick button:hover { color: var(--a1); }
 .id-note { display: flex; gap: 8px; align-items: center; font-size: 15px; color: var(--ink2); }
 .id-note .ico { color: var(--a2); }
+.cp-field input { text-transform: uppercase; letter-spacing: .12em; }
+.cp-field input::placeholder { text-transform: none; letter-spacing: normal; }
+.cp-note { font-size: 15px; font-weight: 900; }
+.cp-note:empty { display: none; }
+.cp-note.ok { color: var(--a2); }
+.cp-note.bad { color: var(--a1); }
+.cp-field.err .cp-note.bad { display: none; }
+.pay-off { display: block; font-weight: 900; color: var(--a2); margin-top: -4px; }
 
 .check { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; border-radius: 18px; background: var(--surface2); cursor: pointer; font-size: 18px; margin-bottom: 12px; transition: box-shadow .2s; }
 .check input { width: 26px; height: 26px; margin: 2px 0 0; accent-color: var(--a1); flex: none; cursor: pointer; }
@@ -1100,6 +1108,7 @@ footer small { color: var(--ink2); font-size: 15px; }
     <h3 style="color:var(--a2)">報名資料已送出！</h3>
     <p>還差最後一步：請轉帳</p>
     <div class="amt" id="payAmt">NT$800</div>
+    <small class="pay-off" id="payOff" hidden></small>
     <span class="due"><svg class="ico"><use href="#i-clock"/></svg>付款期限：<span id="payDue"></span></span>
     <img class="qr" src="img/pay-qr.png" alt="中國信託轉帳 QR Code，帳號 901890457506">
     <div class="bank"><span>中國信託（822）營業部<br><b>901890457506</b></span><button class="btn sm ghost" id="copyAcc" type="button"><svg class="ico"><use href="#i-copy"/></svg><span>複製帳號</span></button></div>
@@ -1157,6 +1166,11 @@ const CONFIG = {
   // 部署 Google Apps Script 後，把網址（https://script.google.com/macros/s/.../exec）貼在這裡
   SHEET_WEBHOOK_URL: 'https://script.google.com/macros/s/AKfycbxesmHAPaf6e4kPjhl9nX2UeZAWRD8cPos6SBUlHYmCNOVW6kCM1ry3i3XNlJPpP6Bn/exec',
   PRICE: 800,
+  // 合作單位優惠碼：每位孩子最多用 1 組，每組折 off 元（Apps Script 的 COUPONS 也要一起改，金額以 Apps Script 為準）
+  COUPONS: {
+    XG2515: { name: '新光國小', off: 150 },
+    JONA15: { name: '強納生', off: 150 }
+  },
   MAX_KIDS: 4,
   PAY_DAYS_BEFORE: 7,
   ACCOUNT: '901890457506',
@@ -1721,6 +1735,10 @@ function kidHTML(id) {
         <div class="quick">${['蛋', '奶', '麩質', '堅果', '蝶豆花'].map(a => `<button type="button" data-al="${a}">+ ${a}</button>`).join('')}</div></div>
       <div class="field"><label for="k${id}_needs">特殊協助需求／健康注意事項<span class="opt">選填</span></label><input type="text" id="k${id}_needs" data-k="needs" maxlength="100" placeholder="例：需要家長陪同、氣喘"></div>
     </div>
+    <div class="field cp-field" style="margin-top:18px"><label for="k${id}_coupon">優惠碼<span class="opt">選填・每位孩子限用 1 組</span></label>
+      <input type="text" id="k${id}_coupon" data-k="coupon" maxlength="12" placeholder="傳單上的 6 碼優惠碼" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <div class="cp-note" aria-live="polite"></div>
+      <div class="msg">這組優惠碼不正確，無法折抵。請核對傳單上的 6 碼（不分大小寫），或清空後以原價 NT$800 報名。</div></div>
   </div>`;
 }
 function addKid() {
@@ -1747,7 +1765,26 @@ $('#kids').addEventListener('change', e => {
     $('[data-k=idNo]', k).placeholder = tw ? 'A123456789' : 'A800000014';
   }
 });
-$('#kids').addEventListener('input', e => { if (e.target.dataset.k === 'idNo') { const p = e.target.selectionStart; e.target.value = normId(e.target.value); try { e.target.setSelectionRange(p, p); } catch (_) {} } });
+$('#kids').addEventListener('input', e => {
+  if (e.target.dataset.k === 'idNo') { const p = e.target.selectionStart; e.target.value = normId(e.target.value); try { e.target.setSelectionRange(p, p); } catch (_) {} }
+  if (e.target.dataset.k === 'coupon') { showCoupon(e.target.closest('.kid'), false); updateSummary(); }
+});
+$('#kids').addEventListener('focusout', e => { if (e.target.dataset.k === 'coupon') showCoupon(e.target.closest('.kid'), true); });
+
+// 優惠碼：不分大小寫、忽略空格（含全形）；每位孩子一個欄位，所以一位孩子最多一組
+const normCoupon = v => halfWidth(String(v || '')).replace(/[\s　]/g, '').toUpperCase();
+function kidCoupon(k) {
+  const code = normCoupon($('[data-k=coupon]', k).value), c = CONFIG.COUPONS[code];
+  return !code ? { code: '', off: 0 } : c ? { code, off: c.off, name: c.name, ok: true } : { code, off: 0, bad: true };
+}
+// done=true（離開欄位）時才對打到一半的碼顯示錯誤；滿 6 碼就即時判斷
+function showCoupon(k, done) {
+  const c = kidCoupon(k), note = $('.cp-note', k), f = $('.cp-field', k);
+  f.classList.remove('err');
+  note.className = 'cp-note'; note.textContent = '';
+  if (c.ok) { note.classList.add('ok'); note.textContent = `✓ ${c.name}優惠：這位孩子折 NT$${fmt(c.off)}（NT$${fmt(CONFIG.PRICE)} → NT$${fmt(CONFIG.PRICE - c.off)}）`; }
+  else if (c.bad && (done || c.code.length >= 6)) { note.classList.add('bad'); note.textContent = `✗ 「${c.code}」不是有效的優惠碼，不會折抵。請核對傳單上的 6 碼，或清空後以原價 NT$${fmt(CONFIG.PRICE)} 報名。`; }
+}
 
 // 緊急聯絡人同監護人
 const sameAsG = $('#sameAsG');
@@ -1774,10 +1811,11 @@ function payDue(s) {
   return due < today ? '請於報名當天完成轉帳' : `${due.getMonth() + 1}/${due.getDate()}（${WEEK[due.getDay()]}）23:59 前`;
 }
 function updateSummary() {
-  const s = currentSession(), n = $$('.kid').length;
+  const s = currentSession(), ks = $$('.kid'), n = ks.length;
+  const cps = ks.map(kidCoupon).filter(c => c.ok), off = cps.reduce((a, c) => a + c.off, 0);
   $('#sumSess').textContent = s ? `${s.md}（${s.wk}）${s.slot.name} ${s.slot.time}・${s.venue.name}` : '尚未選擇場次';
-  $('#sumKids').textContent = `${n} 位孩子 × NT$${fmt(CONFIG.PRICE)}${s ? '・付款期限 ' + payDue(s) : ''}`;
-  $('#sumAmt').textContent = 'NT$' + fmt(n * CONFIG.PRICE);
+  $('#sumKids').textContent = `${n} 位孩子 × NT$${fmt(CONFIG.PRICE)}${off ? `・優惠碼 ${cps.length} 位折 NT$${fmt(off)}` : ''}${s ? '・付款期限 ' + payDue(s) : ''}`;
+  $('#sumAmt').textContent = 'NT$' + fmt(n * CONFIG.PRICE - off);
   updateProgress();
 }
 function updateProgress() {
@@ -1799,6 +1837,8 @@ function validate() {
     mark($('input[name$=_gender]', k).closest('.field'), !k.querySelector('input[name$=_gender]:checked'));
     const idEl = $('[data-k=idNo]', k), id = normId(idEl.value), tw = k.querySelector('input[name$=_nat]:checked').value === '中華民國';
     mark(idEl.closest('.field'), tw ? !twIdOK(id) : !/^[A-Z0-9]{6,20}$/.test(id));
+    // 填了但不正確的優惠碼要擋下，避免家長以為有折抵
+    if (kidCoupon(k).bad) { showCoupon(k, true); mark($('.cp-field', k), true); }
   });
   mark($('#guardianName').closest('.field'), !$('#guardianName').value.trim());
   mark($('#guardianPhone').closest('.field'), !phoneOK($('#guardianPhone').value));
@@ -1822,7 +1862,8 @@ function makeRef() {
 async function api(obj) {
   if (!CONFIG.SHEET_WEBHOOK_URL && params.has('demo')) {
     await new Promise(r => setTimeout(r, 900));
-    return obj.action === 'payment' ? { ok: true, email: ctx.email } : { ok: true, refCode: obj.refCode, amount: obj.kids.length * CONFIG.PRICE, due: payDue(currentSession()) };
+    const off = obj.kids ? obj.kids.reduce((a, k) => a + ((CONFIG.COUPONS[k.coupon] || {}).off || 0), 0) : 0;
+    return obj.action === 'payment' ? { ok: true, email: ctx.email } : { ok: true, refCode: obj.refCode, amount: obj.kids.length * CONFIG.PRICE - off, discount: off, due: payDue(currentSession()) };
   }
   const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 45000);
   try {
@@ -1856,7 +1897,8 @@ form.addEventListener('submit', async e => {
     kids: $$('.kid').map(k => ({
       name: $('[data-k=name]', k).value.trim(), birth: $('[data-k=birth]', k).value, idNo: normId($('[data-k=idNo]', k).value),
       gender: k.querySelector('input[name$=_gender]:checked').value, nationality: k.querySelector('input[name$=_nat]:checked').value,
-      grade: $('[data-k=grade]', k).value, allergy: $('[data-k=allergy]', k).value.trim(), needs: $('[data-k=needs]', k).value.trim()
+      grade: $('[data-k=grade]', k).value, allergy: $('[data-k=allergy]', k).value.trim(), needs: $('[data-k=needs]', k).value.trim(),
+      coupon: kidCoupon(k).code
     })),
     guardianName: $('#guardianName').value.trim(), guardianPhone: normPhone($('#guardianPhone').value), email: $('#email').value.trim(),
     emergencyName: $('#emergencyName').value.trim(), emergencyRelation: $('#emergencyRelation').value.trim(), emergencyPhone: normPhone($('#emergencyPhone').value),
@@ -1874,7 +1916,10 @@ form.addEventListener('submit', async e => {
 
 function openPay() {
   $('#m-pay').hidden = false; $('#m-final').hidden = true;
+  // 金額以 Apps Script 算的為準（和轉帳通知信、試算表同一個數字）
   $('#payAmt').textContent = 'NT$' + fmt(+ctx.amount);
+  $('#payOff').textContent = +ctx.discount ? `已套用優惠碼，折抵 NT$${fmt(+ctx.discount)}` : '';
+  $('#payOff').hidden = !+ctx.discount;
   $('#payDue').textContent = ctx.due;
   $('#payRef').textContent = ctx.refCode; $('#payMail').textContent = ctx.email;
   $('#last5').value = ''; $('#payErr').classList.remove('on');

@@ -16,7 +16,13 @@ const STATS_SHEET = '場次統計';
 // 試算表 ID（網址 /d/ 與 /edit 中間那串）。填了就固定寫進這份試算表；
 // 留空字串則寫進「這個 Apps Script 所附屬的試算表」（從試算表的 擴充功能 → Apps Script 建立時）
 const SHEET_ID = '';
-const PRICE = 800;          // 每位孩子活動費
+const PRICE = 800;          // 每位孩子活動費（原價）
+// 合作單位優惠碼：每位孩子最多用 1 組、每組折 off 元。家長輸入不分大小寫、可含空格。
+// 網站 index.html 的 CONFIG.COUPONS 也要一起改；實際收費以這裡為準
+const COUPONS = {
+  'XG2515': { name: '新光國小', off: 150 },
+  'JONA15': { name: '強納生', off: 150 }
+};
 const MAX_KIDS = 4;         // 一次最多替幾位孩子報名
 const CAPACITY = 60;        // 每場規劃上限（只用在統計，不會擋報名）
 const PAY_DAYS_BEFORE = 7;  // 活動日前幾天要完成轉帳
@@ -51,9 +57,14 @@ const HEADERS = [
   '監護人姓名', '監護人電話', '家長Email', '緊急聯絡人', '緊急聯絡人關係', '緊急聯絡電話',
   '付款方式', '本筆應繳金額', '付款期限', '轉帳後5碼',
   '攝影同意', '過敏原已確認', '退費規則已讀', '得知管道', '備註', '瀏覽風格', '個資同意',
-  '處理狀態', '確認信', '管理備註'
+  '處理狀態', '確認信', '管理備註',
+  '優惠碼', '優惠來源', '優惠折抵', '本位金額'
 ];
-const COL = name => HEADERS.indexOf(name) + 1; // 欄號（從 1 開始）
+// 12/9 加入優惠碼時新增的欄位：舊分頁缺這幾欄時直接補在最右邊，不另開新分頁
+const ADDED_HEADERS = ['優惠碼', '優惠來源', '優惠折抵', '本位金額'];
+// 欄號（從 1 開始）依試算表實際的標題列對應，欄位順序或右邊多出人工欄位都不影響
+let HMAP_ = null;
+const COL = name => HMAP_ && HMAP_[name] ? HMAP_[name] : HEADERS.indexOf(name) + 1;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^0\d{8,9}$/;
 const STATUS_WAIT_PAY = '待回報轉帳';
@@ -64,13 +75,23 @@ function spreadsheet_() {
   return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
 }
 
+function readHead_(sh) {
+  return sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0].map(v => String(v).trim());
+}
+
 function getSheet_() {
   const ss = spreadsheet_();
   let sh = ss.getSheetByName(SHEET_NAME);
-  // 欄位跟這版程式不同（舊版留下的分頁）→ 改名保留，另開新分頁，不刪任何資料
   if (sh && sh.getLastRow() > 0) {
-    const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
-    if (head.join('|') !== HEADERS.join('|')) {
+    const missing = HEADERS.filter(h => readHead_(sh).indexOf(h) < 0);
+    if (missing.length && missing.every(h => ADDED_HEADERS.indexOf(h) >= 0)) {
+      // 只少了新加的優惠碼欄位 → 補在最右邊，原有報名資料原地保留（家長回填末 5 碼才找得到）
+      const c = sh.getLastColumn() + 1, need = c + missing.length - 1 - sh.getMaxColumns();
+      if (need > 0) sh.insertColumnsAfter(sh.getMaxColumns(), need);
+      sh.getRange(1, c, 1, missing.length).setValues([missing]).setFontWeight('bold').setBackground('#B3261E').setFontColor('#FFF6E5');
+      if (sh.getMaxRows() > 1) sh.getRange(2, c, sh.getMaxRows() - 1, missing.length).setNumberFormat('@');
+    } else if (missing.length) {
+      // 欄位跟這版程式差太多（舊版留下的分頁）→ 改名保留，另開新分頁，不刪任何資料
       sh.setName(SHEET_NAME + '_舊版_' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'MMdd-HHmm'));
       sh = null;
     }
@@ -82,7 +103,58 @@ function getSheet_() {
     sh.setFrozenRows(1);
     sh.getRange(2, 1, sh.getMaxRows() - 1, HEADERS.length).setNumberFormat('@');
   }
+  HMAP_ = {};
+  readHead_(sh).forEach((h, i) => { if (h && !HMAP_[h]) HMAP_[h] = i + 1; });
   return sh;
+}
+
+// 讀取所有資料列（寬度＝試算表實際欄數）
+function allRows_(sh) {
+  const n = sh.getLastRow() - 1;
+  return n > 0 ? sh.getRange(2, 1, n, sh.getLastColumn()).getValues() : [];
+}
+
+/* ================== 優惠碼與金額 ================== */
+
+// 全形轉半形、去掉所有空白（含全形空白）、轉大寫
+function normCoupon_(v) {
+  return String(v == null ? '' : v)
+    .replace(/[０-９Ａ-Ｚａ-ｚ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/[\s　]/g, '').toUpperCase();
+}
+
+// 狀態含「取消」「測試」的列不算數（人數統計、優惠碼使用紀錄都一樣）
+const inactive_ = st => /取消|測試/.test(String(st));
+
+// 已經用過優惠碼的孩子（證號 → 優惠碼），用來確認一位孩子只用一次
+function couponUsedIds_(sh) {
+  const used = {};
+  allRows_(sh).forEach(r => {
+    const code = String(r[COL('優惠碼') - 1] || ''), id = String(r[COL('身分證／居留證號') - 1] || '');
+    if (code && id && !inactive_(r[COL('處理狀態') - 1])) used[id] = code;
+  });
+  return used;
+}
+
+// 一筆報名的應繳總額：以第 1 列「本筆應繳金額」為準（舊資料沒有優惠欄位，退回 人數 × 原價）
+function amountOf_(recs) {
+  const first = String(recs[0] && recs[0]['本筆應繳金額'] || '').replace(/[^\d]/g, '');
+  return first ? Number(first) : PRICE * recs.length;
+}
+
+// 信件裡的費用明細：沒有用優惠碼就回傳空字串
+function priceDetail_(kids) {
+  const used = kids.filter(k => Number(k.off) > 0);
+  if (!used.length) return '';
+  return `原價 NT$${PRICE} × ${kids.length} 位；` +
+    used.map(k => `${k.name} 使用${k.couponName}優惠碼 ${k.coupon} 折 NT$${k.off}`).join('；');
+}
+
+function kidFromRec_(rec) {
+  return {
+    name: rec['孩子姓名'], idNo: rec['身分證／居留證號'], grade: rec['年級'], allergy: rec['飲食過敏'],
+    coupon: rec['優惠碼'] || '', couponName: rec['優惠來源'] || '', off: Number(rec['優惠折抵'] || 0)
+  };
 }
 
 // 開頭加 ' 讓試算表一律當文字存：
@@ -133,14 +205,12 @@ function sessionInfo_(id) {
 
 // 依報名編號找出所有列（多位孩子同一個編號）
 function findRows_(sh, refCode) {
-  const n = sh.getLastRow() - 1;
-  if (n <= 0 || !refCode) return [];
-  const vals = sh.getRange(2, 1, n, HEADERS.length).getValues();
+  if (!refCode) return [];
   const out = [];
-  vals.forEach((r, i) => {
+  allRows_(sh).forEach((r, i) => {
     if (String(r[COL('報名編號') - 1]) !== String(refCode)) return;
     const rec = {};
-    HEADERS.forEach((h, k) => rec[h] = String(r[k]));
+    HEADERS.forEach(h => rec[h] = String(r[COL(h) - 1] == null ? '' : r[COL(h) - 1]));
     out.push({ row: i + 2, rec });
   });
   return out;
@@ -180,14 +250,31 @@ function handleRegister_(data) {
     k.idNo = String(k.idNo).toUpperCase().replace(/\s/g, '');
     if (k.nationality === '中華民國' && !twIdOK_(k.idNo)) throw new Error(`第 ${i + 1} 位孩子的身分證字號格式不正確`);
     if (!/^[A-Z0-9]{6,20}$/.test(k.idNo)) throw new Error(`第 ${i + 1} 位孩子的證件號碼格式不正確`);
+    // 每位孩子一個優惠碼欄位，所以一位孩子最多一組；錯碼直接擋下，不默默用原價收
+    k.coupon = normCoupon_(k.coupon);
+    const c = k.coupon ? COUPONS[k.coupon] : null;
+    if (k.coupon && !c) throw new Error(`第 ${i + 1} 位孩子的優惠碼「${k.coupon}」不正確，請核對傳單上的 6 碼，或清空後以原價報名`);
+    k.couponName = c ? c.name : '';
+    k.off = c ? c.off : 0;
+    k.fee = PRICE - k.off;
   });
+  const ids = kids.map(k => k.idNo);
+  if (ids.some((id, i) => ids.indexOf(id) !== i)) throw new Error('同一位孩子不能在同一筆報名重複填寫');
   if (!data.guardianName || !PHONE_RE.test(String(data.guardianPhone || ''))) throw new Error('請填寫監護人姓名與電話');
   if (!data.emergencyName || !PHONE_RE.test(String(data.emergencyPhone || ''))) throw new Error('請填寫緊急聯絡人與電話');
   if (!EMAIL_RE.test(String(data.email || ''))) throw new Error('Email 格式不正確');
   if (data.consent !== '同意' || data.refundAck !== '已讀' || data.allergenAck !== '已確認') throw new Error('請勾選同意事項');
 
   const sh = getSheet_();
-  const total = PRICE * kids.length;
+  // 一位孩子只能用一次優惠碼（之前的報名用過、且沒有取消就不能再用）
+  if (kids.some(k => k.coupon)) {
+    const used = couponUsedIds_(sh);
+    kids.forEach((k, i) => {
+      if (k.coupon && used[k.idNo]) throw new Error(`第 ${i + 1} 位孩子之前的報名已使用過優惠碼（每位孩子限用 1 次），請清空優惠碼後再送出，或透過官方 LINE 聯繫我們`);
+    });
+  }
+  const total = kids.reduce((a, k) => a + k.fee, 0);
+  const discount = kids.reduce((a, k) => a + k.off, 0);
   kids.forEach((k, i) => {
     const v = {
       '收到時間': now_(), '報名編號': data.refCode, '孩子序': `${i + 1}/${kids.length}`,
@@ -199,9 +286,12 @@ function handleRegister_(data) {
       '付款方式': '銀行轉帳', '本筆應繳金額': i === 0 ? String(total) : '（併第 1 列）', '付款期限': s.dueText,
       '攝影同意': data.photoConsent, '過敏原已確認': data.allergenAck, '退費規則已讀': data.refundAck,
       '得知管道': data.source, '備註': data.note, '瀏覽風格': data.pageStyle, '個資同意': data.consent,
-      '處理狀態': STATUS_WAIT_PAY
+      '處理狀態': STATUS_WAIT_PAY,
+      '優惠碼': k.coupon, '優惠來源': k.couponName, '優惠折抵': k.off ? String(k.off) : '', '本位金額': String(k.fee)
     };
-    sh.appendRow(HEADERS.map(h => h in v ? safe_(v[h]) : ''));
+    const row = new Array(sh.getLastColumn()).fill('');
+    HEADERS.forEach(h => { if (h in v) row[COL(h) - 1] = safe_(v[h]); });
+    sh.appendRow(row);
   });
   const first = sh.getLastRow() - kids.length + 1;
   try {
@@ -210,7 +300,7 @@ function handleRegister_(data) {
   } catch (err) {
     setCell_(sh, first, '確認信', '收件通知寄送失敗：' + err.message);
   }
-  return { ok: true, refCode: data.refCode, amount: total, kids: kids.length, session: s.label, venue: s.venue, due: s.dueText };
+  return { ok: true, refCode: data.refCode, amount: total, discount, original: PRICE * kids.length, kids: kids.length, session: s.label, venue: s.venue, due: s.dueText };
 }
 
 // 第 2 步：回填轉帳末 5 碼
@@ -226,9 +316,9 @@ function handlePayment_(data) {
     if (f.rec['處理狀態'] === STATUS_WAIT_PAY) setCell_(sh, f.row, '處理狀態', STATUS_PAID_REPORTED);
   });
   const rec = rows[0].rec, s = sessionInfo_(rec['場次']);
-  const kids = rows.map(f => ({ name: f.rec['孩子姓名'], idNo: f.rec['身分證／居留證號'], grade: f.rec['年級'], allergy: f.rec['飲食過敏'] }));
+  const kids = rows.map(f => kidFromRec_(f.rec));
   const d = { refCode: data.refCode, guardianName: rec['監護人姓名'], guardianPhone: rec['監護人電話'], email: rec['家長Email'], last5 };
-  const total = PRICE * rows.length;
+  const total = amountOf_(rows.map(f => f.rec));
   if (firstTime) mailParent_('reported', d, kids, s, total);
   if (NOTIFY_ADMIN && NOTIFY_EMAIL) mailAdmin_(rows, s, last5, firstTime);
   return { ok: true, refCode: data.refCode, email: rec['家長Email'] };
@@ -246,9 +336,8 @@ function onOpen() {
 // 處理狀態改成「已付款」、但還沒寄過付款確認信的報名，各寄一封正式確認信
 function sendPaidConfirmations() {
   const sh = getSheet_();
-  const n = sh.getLastRow() - 1;
-  if (n <= 0) return;
-  const vals = sh.getRange(2, 1, n, HEADERS.length).getValues();
+  const vals = allRows_(sh);
+  if (!vals.length) return;
   const groups = {};
   vals.forEach((r, i) => {
     const ref = String(r[COL('報名編號') - 1]);
@@ -260,9 +349,10 @@ function sendPaidConfirmations() {
     if (String(r0[COL('處理狀態') - 1]) !== STATUS_PAID) return;
     if (String(r0[COL('確認信') - 1]).indexOf('付款確認') >= 0) return;
     const s = sessionInfo_(String(r0[COL('場次') - 1]));
-    const kids = g.map(x => ({ name: String(x.r[COL('孩子姓名') - 1]), idNo: String(x.r[COL('身分證／居留證號') - 1]) }));
+    const recs = g.map(x => { const rec = {}; HEADERS.forEach(h => rec[h] = String(x.r[COL(h) - 1] == null ? '' : x.r[COL(h) - 1])); return rec; });
+    const kids = recs.map(kidFromRec_);
     const d = { refCode: ref, guardianName: String(r0[COL('監護人姓名') - 1]), email: String(r0[COL('家長Email') - 1]), last5: String(r0[COL('轉帳後5碼') - 1]) };
-    mailParent_('confirmed', d, kids, s, PRICE * g.length);
+    mailParent_('confirmed', d, kids, s, amountOf_(recs));
     setCell_(sh, g[0].row, '確認信', '已寄付款確認 ' + now_());
     sent++;
   });
@@ -273,12 +363,11 @@ function sendPaidConfirmations() {
 // 每場人數（處理狀態含「取消」「測試」的列不算）
 function refreshStats() {
   const ss = spreadsheet_(), sh = getSheet_();
-  const n = sh.getLastRow() - 1;
   const cnt = {};
   Object.keys(SESSIONS).forEach(k => cnt[k] = { all: 0, paid: 0 });
-  if (n > 0) sh.getRange(2, 1, n, HEADERS.length).getValues().forEach(r => {
+  allRows_(sh).forEach(r => {
     const st = String(r[COL('處理狀態') - 1]), id = String(r[COL('場次') - 1]);
-    if (!cnt[id] || /取消|測試/.test(st)) return;
+    if (!cnt[id] || inactive_(st)) return;
     cnt[id].all++;
     if (st === STATUS_PAID) cnt[id].paid++;
   });
@@ -325,24 +414,25 @@ function mailParent_(kind, d, kids, s, total) {
   const hi = `<p style="margin:0 0 12px;font-size:16px;">${esc_(d.guardianName)} 您好：</p>`;
   const base = [['報名編號', d.refCode], ['參加孩子', `${names}（共 ${kids.length} 位）`], ['場次', s ? s.label : ''], ['地點', s ? s.venue : '']];
   const amt = 'NT$' + Number(total).toLocaleString('en-US');
+  const detail = priceDetail_(kids); // 有用優惠碼才會有這一行
   let subject, html;
   if (kind === 'received') {
     subject = `【報名資料已收到】${EVENT_NAME}｜${names}`;
     html = card_('報名資料已收到，還差轉帳一步！🎁', hi +
       `<p style="margin:0 0 12px;font-size:16px;line-height:1.7;">我們已收到 <b>${esc_(names)}</b> 的報名資料。請於 <b style="color:#B3261E;">${esc_(s.dueText)}</b> 完成轉帳，期限內保留名額；逾期未付款會釋出名額。</p>` +
-      table_(base.concat([['應繳金額', amt], ['轉帳帳戶', BANK_TEXT], ['付款期限', s.dueText]])) +
+      table_(base.concat([['應繳金額', amt], ['費用明細', detail], ['轉帳帳戶', BANK_TEXT], ['付款期限', s.dueText]])) +
       `<p style="margin:12px 0 0;font-size:15px;line-height:1.7;">轉帳後若報名頁面已關閉，<b>直接回覆這封信告訴我們帳號末 5 碼</b>即可。</p>`);
   } else if (kind === 'reported') {
     subject = `【已收到轉帳資訊】${EVENT_NAME}｜${names}`;
     html = card_('已收到您的轉帳資訊 ✨', hi +
       `<p style="margin:0 0 12px;font-size:16px;line-height:1.7;">工作人員會在活動前核對款項，核對完成後再寄一封<b>付款確認信</b>給您。</p>` +
-      table_(base.concat([['應繳金額', amt], ['轉帳末 5 碼', d.last5]])) +
+      table_(base.concat([['應繳金額', amt], ['費用明細', detail], ['轉帳末 5 碼', d.last5]])) +
       `<p style="margin:16px 0 0;font-size:17px;font-weight:700;color:#1F7A4A;">期待在聖誕闖關日見到孩子～🎄</p>`);
   } else {
     subject = `【報名完成・付款確認】${EVENT_NAME}｜${names}`;
     html = card_('付款已確認，報名完成！🎉', hi +
       `<p style="margin:0 0 12px;font-size:16px;line-height:1.7;">款項已核對完成。活動當天請直接到<b>服務台報到</b>，領取紙本集點卡就能開始闖關；每位孩子約需 90 分鐘，尖峰時段可能延長。</p>` +
-      table_(base.concat([['時間', s ? SLOT_TIME[s.slot] : ''], ['已付金額', amt]])) +
+      table_(base.concat([['時間', s ? SLOT_TIME[s.slot] : ''], ['已付金額', amt], ['費用明細', detail]])) +
       `<p style="margin:12px 0 0;font-size:15px;line-height:1.7;">取消規則：距活動日 4 日以上取消退還 80%（每位 NT$640）；活動日前 3 日內取消或未到場不退款。名額可轉讓，最晚請於活動前 1 日提供新參加者的保險資料。</p>` +
       `<p style="margin:16px 0 0;font-size:17px;font-weight:700;color:#1F7A4A;">聖誕快樂，現場見！🎅</p>`);
   }
@@ -352,13 +442,13 @@ function mailParent_(kind, d, kids, s, total) {
 function mailAdmin_(rows, s, last5, firstTime) {
   const rec = rows[0].rec;
   const subject = `${firstTime ? '【新報名】' : '【更新末 5 碼】'}${s ? s.id : ''}｜${rows.map(f => f.rec['孩子姓名']).join('、')}｜末 5 碼 ${last5}`;
-  const kids = rows.map(f => [`孩子 ${f.rec['孩子序']}`, `${f.rec['孩子姓名']}（${f.rec['年級']}・${maskId_(f.rec['身分證／居留證號'])}）${f.rec['飲食過敏'] && f.rec['飲食過敏'] !== '無' ? '　⚠ 過敏：' + f.rec['飲食過敏'] : ''}`]);
+  const kids = rows.map(f => [`孩子 ${f.rec['孩子序']}`, `${f.rec['孩子姓名']}（${f.rec['年級']}・${maskId_(f.rec['身分證／居留證號'])}）${f.rec['優惠碼'] ? `　🎟 ${f.rec['優惠來源']} ${f.rec['優惠碼']} −NT$${f.rec['優惠折抵']}` : ''}${f.rec['飲食過敏'] && f.rec['飲食過敏'] !== '無' ? '　⚠ 過敏：' + f.rec['飲食過敏'] : ''}`]);
   const html = card_(esc_(subject.replace(/^【[^】]+】/, '')), table_([
     ['場次', s ? s.label : rec['場次']], ['地點', rec['活動地點']]
   ].concat(kids).concat([
     ['監護人', `${rec['監護人姓名']}　${rec['監護人電話']}`], ['Email', rec['家長Email']],
     ['緊急聯絡', `${rec['緊急聯絡人']}（${rec['緊急聯絡人關係']}）${rec['緊急聯絡電話']}`],
-    ['應繳金額', 'NT$' + (PRICE * rows.length).toLocaleString('en-US')], ['轉帳末 5 碼', last5],
+    ['應繳金額', 'NT$' + amountOf_(rows.map(f => f.rec)).toLocaleString('en-US')], ['費用明細', priceDetail_(rows.map(f => kidFromRec_(f.rec)))], ['轉帳末 5 碼', last5],
     ['攝影同意', rec['攝影同意']], ['得知管道', rec['得知管道']], ['備註', rec['備註']],
     ['報名編號', rec['報名編號']], ['收到時間', rec['收到時間']]
   ])) + `<p style="margin:14px 0 0;"><a href="${spreadsheet_().getUrl()}" style="display:inline-block;background:#1F7A4A;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:700;">打開報名試算表</a></p>`);
