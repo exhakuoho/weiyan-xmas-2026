@@ -35,11 +35,12 @@ const LINE_URL = 'https://lin.ee/rZW93KN';
 const BANK_TEXT = '中國信託（822）營業部　帳號 901890457506';
 
 // 場次：id 要和網站 index.html 的 SESSIONS 一致
+// cancelled: true 的場次不再接受新報名，但保留在這裡，已報名的人回填末 5 碼、寄信、統計才找得到場次資料
 const SESSIONS = {
-  '1219AM': { date: '2026-12-19', slot: '上午', venue: '飛米樂高' },
-  '1219PM': { date: '2026-12-19', slot: '下午', venue: '飛米樂高' },
-  '1220AM': { date: '2026-12-20', slot: '上午', venue: '飛米樂高' },
-  '1220PM': { date: '2026-12-20', slot: '下午', venue: '飛米樂高' },
+  '1219AM': { date: '2026-12-19', slot: '上午', venue: '飛米樂高', cancelled: true },  // 12/10 飛米樂高場次全部取消
+  '1219PM': { date: '2026-12-19', slot: '下午', venue: '飛米樂高', cancelled: true },
+  '1220AM': { date: '2026-12-20', slot: '上午', venue: '飛米樂高', cancelled: true },
+  '1220PM': { date: '2026-12-20', slot: '下午', venue: '飛米樂高', cancelled: true },
   '1225AM': { date: '2026-12-25', slot: '上午', venue: '高科大建工校區行政大樓' },
   '1225PM': { date: '2026-12-25', slot: '下午', venue: '高科大建工校區行政大樓' },
   '1226AM': { date: '2026-12-26', slot: '上午', venue: '高科大建工校區行政大樓' },
@@ -197,7 +198,7 @@ function sessionInfo_(id) {
   const due = new Date(d.getTime() - PAY_DAYS_BEFORE * 864e5);
   const today = new Date(Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd') + 'T00:00:00+08:00');
   return {
-    id, date: s.date, slot: s.slot, venue: s.venue, start: d,
+    id, date: s.date, slot: s.slot, venue: s.venue, start: d, cancelled: !!s.cancelled,
     label: `${md(d)}${s.slot} ${SLOT_TIME[s.slot]}`,
     dueText: due < today ? '請於報名當天完成轉帳' : `${md(due)} 23:59 前`
   };
@@ -242,6 +243,7 @@ function doPost(e) {
 function handleRegister_(data) {
   const s = sessionInfo_(data.sessionId);
   if (!s) throw new Error('請選擇場次');
+  if (s.cancelled) throw new Error('這個場次已取消，請改選高科大建工校區 12/25–27 的場次');
   if (s.start.getTime() + 864e5 <= Date.now()) throw new Error('這個場次已經結束，請改選其他場次');
   const kids = Array.isArray(data.kids) ? data.kids.slice(0, MAX_KIDS) : [];
   if (!kids.length) throw new Error('請填寫孩子資料');
@@ -377,7 +379,10 @@ function refreshStats() {
   const rows = [['場次', '日期時段', '地點', '報名人數', '已付款', '規劃上限', '剩餘', '更新時間']];
   Object.keys(SESSIONS).forEach(k => {
     const s = sessionInfo_(k);
-    rows.push([k, s.label, s.venue, cnt[k].all, cnt[k].paid, CAPACITY, CAPACITY - cnt[k].all, now_()]);
+    // 已取消的場次仍列出人數，方便聯絡已報名的家長
+    rows.push(s.cancelled
+      ? [k, s.label, s.venue + '（已取消）', cnt[k].all, cnt[k].paid, 0, '—', now_()]
+      : [k, s.label, s.venue, cnt[k].all, cnt[k].paid, CAPACITY, CAPACITY - cnt[k].all, now_()]);
   });
   out.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
   out.getRange(1, 1, 1, rows[0].length).setFontWeight('bold').setBackground('#1F7A4A').setFontColor('#FFFFFF');

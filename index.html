@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>微研｜2026 聖誕科技闖關日・線上報名</title>
-<meta name="description" content="微研 2026 聖誕科技闖關日：聖誕禮物發射站、巨型彈珠台挑戰站、聖誕拼裝大師、聖誕魔法變色藥水、四弦音箱解密站五大關卡。12/19–20 飛米樂高、12/25–27 高科大建工校區，國小二至六年級，每位 NT$800。">
+<meta name="description" content="微研 2026 聖誕科技闖關日：聖誕禮物發射站、巨型彈珠台挑戰站、聖誕拼裝大師、聖誕魔法變色藥水、四弦音箱解密站五大關卡。12/25–27 高科大建工校區，國小二至六年級，每位 NT$800。">
 <meta property="og:title" content="2026 聖誕科技闖關日｜微研 Weiyan 科學教育">
-<meta property="og:description" content="五大科學關卡自由挑戰！12/19–20 飛米樂高、12/25–27 高科大建工校區，國小二至六年級，每位 NT$800。">
+<meta property="og:description" content="五大科學關卡自由挑戰！12/25–27 高科大建工校區，國小二至六年級，每位 NT$800。">
 <meta property="og:image" content="https://weiyan-xmas-2026.pages.dev/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -420,6 +420,8 @@ html[data-style=tech] .info .ib { background: transparent; color: var(--c); box-
 html[data-style=tech] .info .v { font-family: 'Noto Sans TC'; font-weight: 900; font-size: 26px; }
 .info small { font-size: 16px; color: var(--ink2); }
 .venues { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
+/* 只剩一個地點時置中，不要只佔半邊 */
+.venues:has(> .venue:only-child) { grid-template-columns: 1fr; max-width: 760px; margin-inline: auto; }
 .venue { padding: 30px; }
 .venue-h { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
 .venue-h .ib { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; font-size: 30px; color: #fff; background: var(--c); flex: none; }
@@ -805,7 +807,7 @@ footer small { color: var(--ink2); font-size: 15px; }
         <h1><span class="row"><span><span class="c1">聖誕</span><span class="c2">科技</span></span></span><span class="row"><span class="c3">闖關日</span></span></h1>
         <p class="hero-sub"><span class="only-c">用科學點亮聖誕的驚喜 ✦</span><span class="only-t typing" id="typeLine"></span></p>
         <div class="chips">
-          <span class="chip"><svg class="ico"><use href="#i-cal"/></svg>12/19–20、12/25–27</span>
+          <span class="chip"><svg class="ico"><use href="#i-cal"/></svg>12/25–27</span>
           <span class="chip"><svg class="ico"><use href="#i-kid"/></svg>國小二～六年級</span>
           <span class="chip"><svg class="ico"><use href="#i-ticket"/></svg>每位 NT$800</span>
         </div>
@@ -847,7 +849,7 @@ footer small { color: var(--ink2); font-size: 15px; }
     <div class="wrap stats">
       <div class="stat card" data-reveal><svg class="ico"><use href="#i-target"/></svg><b data-count="5">0</b><span>大科學關卡</span></div>
       <div class="stat card" data-reveal style="--d:.08s"><svg class="ico"><use href="#i-clock"/></svg><b data-count="90">0</b><span>分鐘沉浸體驗</span></div>
-      <div class="stat card" data-reveal style="--d:.16s"><svg class="ico"><use href="#i-cal"/></svg><b data-count="10">0</b><span>個場次可選</span></div>
+      <div class="stat card" data-reveal style="--d:.16s"><svg class="ico"><use href="#i-cal"/></svg><b data-count="6">0</b><span>個場次可選</span></div>
       <div class="stat card" data-reveal style="--d:.24s"><svg class="ico"><use href="#i-gift"/></svg><b data-count="3">0</b><span>樣聖誕好禮等你拿</span></div>
     </div>
   </section>
@@ -994,7 +996,7 @@ footer small { color: var(--ink2); font-size: 15px; }
       <div class="sec-head" data-reveal>
         <span class="kicker"><span class="only-c">✦ Save the date ✦</span><span class="only-t">EVENT DATA</span></span>
         <h2>活動<span class="grad">小檔案</span></h2>
-        <p>兩個地點、五天、十個場次，挑一個最方便的！</p>
+        <p>高科大建工校區、三天、六個場次，挑一個最方便的！</p>
       </div>
       <div class="info-grid">
         <div class="info card" data-reveal style="--c:var(--a1)"><span class="ib"><svg class="ico"><use href="#i-sun"/></svg></span><h3>上午場</h3><div class="v">09:00–12:00</div><small>建議最晚 10:30 進場</small></div>
@@ -1084,7 +1086,7 @@ footer small { color: var(--ink2); font-size: 15px; }
 
         <div class="grid2" style="margin-top:20px">
           <div class="field"><label for="source">從哪裡知道這個活動<span class="opt">選填</span></label>
-            <select id="source"><option value="">請選擇</option><option>傳單</option><option>親友推薦</option><option>Facebook／Instagram</option><option>LINE 群組</option><option>學校／補習班</option><option>飛米樂高</option><option>其他</option></select></div>
+            <select id="source"><option value="">請選擇</option><option>傳單</option><option>親友推薦</option><option>Facebook／Instagram</option><option>LINE 群組</option><option>學校／補習班</option><option>其他</option></select></div>
           <div class="field"><label for="note">想跟我們說的話<span class="opt">選填</span></label><textarea id="note" maxlength="200" placeholder="例：兄弟姊妹想一起闖關、其他問題"></textarea></div>
         </div>
 
@@ -1139,7 +1141,7 @@ footer small { color: var(--ink2); font-size: 15px; }
         <a class="btn sm ghost" href="https://lin.ee/rZW93KN" target="_blank" rel="noopener"><svg class="ico"><use href="#i-chat"/></svg>官方 LINE</a>
         <a class="btn sm ghost" href="#register"><svg class="ico"><use href="#i-ticket"/></svg>回到報名表</a>
       </div>
-      <div>2026 聖誕科技闖關日・12/19–20 飛米樂高・12/25–27 高科大建工校區行政大樓</div>
+      <div>2026 聖誕科技闖關日・12/25–27 高科大建工校區行政大樓</div>
       <small>標示「實拍」的照片為關卡籌備試作實拍，其餘插圖為活動情境示意；活動當天的道具與材料以現場為準。© 2026 微研 Weiyan 科學教育</small>
     </div>
   </div>
@@ -1174,13 +1176,11 @@ const CONFIG = {
   MAX_KIDS: 4,
   PAY_DAYS_BEFORE: 7,
   ACCOUNT: '901890457506',
-  // 地圖連結；飛米樂高的正式地址確定後再補
-  MAP_FEIMI: '',
+  // 地圖連結
   MAP_NKUST: 'https://www.google.com/maps/search/?api=1&query=%E5%9C%8B%E7%AB%8B%E9%AB%98%E9%9B%84%E7%A7%91%E6%8A%80%E5%A4%A7%E5%AD%B8%E5%BB%BA%E5%B7%A5%E6%A0%A1%E5%8D%80%E8%A1%8C%E6%94%BF%E5%A4%A7%E6%A8%93'
 };
 // 場次：id 要和 Apps Script 的 SESSIONS 一致
 const VENUES = [
-  { key: 'feimi', name: '飛米樂高', sub: '詳細地址於報名確認信通知', c: 'var(--a1)', map: () => CONFIG.MAP_FEIMI, dates: ['2026-12-19', '2026-12-20'] },
   { key: 'nkust', name: '高科大建工校區', sub: '國立高雄科技大學建工校區・行政大樓', c: 'var(--a2)', map: () => CONFIG.MAP_NKUST, dates: ['2026-12-25', '2026-12-26', '2026-12-27'] }
 ];
 const SLOTS = [{ k: 'AM', name: '上午', time: '09:00–12:00', start: '09:00', icon: 'i-sun' }, { k: 'PM', name: '下午', time: '14:00–17:00', start: '14:00', icon: 'i-moon' }];
@@ -1328,7 +1328,7 @@ function renderFaq() {
 
 /* ================== 跑馬燈 ================== */
 function renderTicker() {
-  const items = [['i-tree', '聖誕科技闖關日'], ['i-cal', '12/19–20 飛米樂高'], ['i-pin', '12/25–27 高科大建工校區'], ['i-kid', '國小二～六年級'], ['i-ticket', '每位 NT$800'], ['i-target', '五大關卡自由挑戰'], ['i-gift', '集點換聖誕禮物']];
+  const items = [['i-tree', '聖誕科技闖關日'], ['i-cal', '12/25–27 高科大建工校區'], ['i-kid', '國小二～六年級'], ['i-ticket', '每位 NT$800'], ['i-target', '五大關卡自由挑戰'], ['i-gift', '集點換聖誕禮物']];
   const one = items.map(([i, t]) => `<span><svg class="ico"><use href="#${i}"/></svg>${t}</span>`).join('');
   $('#ticker').innerHTML = one + one;
 }
