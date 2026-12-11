@@ -21,6 +21,7 @@ const PRICE = 800;          // 每位孩子活動費（原價）
 // 網站 index.html 的 CONFIG.COUPONS 也要一起改；實際收費以這裡為準
 const COUPONS = {
   'XG2515': { name: '新光國小', off: 150 },
+  'ZX2515': { name: '正興國小', off: 150 },
   'JONA15': { name: '強納生', off: 150 }
 };
 const MAX_KIDS = 4;         // 一次最多替幾位孩子報名
