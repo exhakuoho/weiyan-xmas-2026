@@ -51,6 +51,25 @@
 - 新增／修改優惠碼：`index.html` 的 `CONFIG.COUPONS` 與 `Code.gs` 的 `COUPONS` 兩邊一起改。
 - **部署順序**：先把 Apps Script 部署成新版本（舊網頁照樣能用），再更新網站；反過來的話，網頁會顯示折扣但 Apps Script 仍收 NT$800。
 
+## 報名來源追蹤（12/11 加入）
+
+每個宣傳管道用不同的連結，報名時會把網址上的 `utm_source` 寫進試算表最右邊的「來源」欄，可以依學校或依管道統計報名數。
+
+| 管道 | 連結 |
+|---|---|
+| 新光國小傳單 | `https://weiyan-xmas-2026.pages.dev/?utm_source=flyer_xinguang` |
+| 正興國小傳單 | `https://weiyan-xmas-2026.pages.dev/?utm_source=flyer_zhengxing` |
+| 強納生傳單 | `https://weiyan-xmas-2026.pages.dev/?utm_source=flyer_jonathan` |
+| Facebook 貼文 | `https://weiyan-xmas-2026.pages.dev/?utm_source=fb` |
+| Instagram（個人檔案連結、限動） | `https://weiyan-xmas-2026.pages.dev/?utm_source=ig` |
+| LINE 官方帳號／群組 | `https://weiyan-xmas-2026.pages.dev/?utm_source=line` |
+| 官網 | `https://weiyan-xmas-2026.pages.dev/?utm_source=web` |
+
+- 同一個分頁裡換頁、重新整理，來源都會保留；家長關掉後自己打網址再來，就記不到（「來源」空白）。
+- 只留英數、底線、連字號，最多 40 字。新的管道直接用新的 `utm_source`，不用改程式。
+- 舊分頁第一次收到新報名時會自動在最右邊補上「來源」欄，原有資料不動；12/11 之前的報名「來源」是空白。
+- 家長自己勾的「得知管道」欄仍保留，可以和「來源」對照。
+
 ## 兩種風格
 
 - 右上角的開關可以切換風格（圓形展開轉場），訪客的選擇會被記住。

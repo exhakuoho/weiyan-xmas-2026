@@ -1203,6 +1203,13 @@ const fine = matchMedia('(pointer: fine)').matches;
 const style = () => root.dataset.style;
 const fmt = n => n.toLocaleString('en-US');
 const params = new URLSearchParams(location.search);
+// 來源標記：網址帶 ?utm_source=…（傳單 QR、社群貼文連結）就記下來；同一個分頁換頁或重新整理也保留，送出報名時寫進試算表「來源」欄
+const UTM_SOURCE = (() => {
+  const clean = v => String(v || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
+  let u = clean(params.get('utm_source'));
+  try { if (u) sessionStorage.setItem('xmas-utm', u); else u = clean(sessionStorage.getItem('xmas-utm')); } catch (e) {}
+  return u;
+})();
 
 /* ================== 關卡資料 ================== */
 const STATIONS = [
@@ -1904,7 +1911,7 @@ form.addEventListener('submit', async e => {
     guardianName: $('#guardianName').value.trim(), guardianPhone: normPhone($('#guardianPhone').value), email: $('#email').value.trim(),
     emergencyName: $('#emergencyName').value.trim(), emergencyRelation: $('#emergencyRelation').value.trim(), emergencyPhone: normPhone($('#emergencyPhone').value),
     photoConsent: form.querySelector('input[name=photo]:checked').value, allergenAck: '已確認', refundAck: '已讀', consent: '同意',
-    source: $('#source').value, note: $('#note').value.trim(),
+    source: $('#source').value, note: $('#note').value.trim(), utmSource: UTM_SOURCE,
     pageStyle: style() === 'cute' ? '可愛風' : '科技風', submittedAt: new Date().toISOString()
   };
   try {

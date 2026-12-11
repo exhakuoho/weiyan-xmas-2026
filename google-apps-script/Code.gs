@@ -60,10 +60,11 @@ const HEADERS = [
   '付款方式', '本筆應繳金額', '付款期限', '轉帳後5碼',
   '攝影同意', '過敏原已確認', '退費規則已讀', '得知管道', '備註', '瀏覽風格', '個資同意',
   '處理狀態', '確認信', '管理備註',
-  '優惠碼', '優惠來源', '優惠折抵', '本位金額'
+  '優惠碼', '優惠來源', '優惠折抵', '本位金額',
+  '來源'
 ];
-// 12/9 加入優惠碼時新增的欄位：舊分頁缺這幾欄時直接補在最右邊，不另開新分頁
-const ADDED_HEADERS = ['優惠碼', '優惠來源', '優惠折抵', '本位金額'];
+// 後來新增的欄位（12/9 優惠碼、12/11 來源）：舊分頁缺這幾欄時直接補在最右邊，不另開新分頁
+const ADDED_HEADERS = ['優惠碼', '優惠來源', '優惠折抵', '本位金額', '來源'];
 // 欄號（從 1 開始）依試算表實際的標題列對應，欄位順序或右邊多出人工欄位都不影響
 let HMAP_ = null;
 const COL = name => HMAP_ && HMAP_[name] ? HMAP_[name] : HEADERS.indexOf(name) + 1;
@@ -290,7 +291,9 @@ function handleRegister_(data) {
       '攝影同意': data.photoConsent, '過敏原已確認': data.allergenAck, '退費規則已讀': data.refundAck,
       '得知管道': data.source, '備註': data.note, '瀏覽風格': data.pageStyle, '個資同意': data.consent,
       '處理狀態': STATUS_WAIT_PAY,
-      '優惠碼': k.coupon, '優惠來源': k.couponName, '優惠折抵': k.off ? String(k.off) : '', '本位金額': String(k.fee)
+      '優惠碼': k.coupon, '優惠來源': k.couponName, '優惠折抵': k.off ? String(k.off) : '', '本位金額': String(k.fee),
+      // 網址上的 utm_source（例：flyer_zhengxing、ig），只留英數、底線、連字號
+      '來源': String(data.utmSource || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40)
     };
     const row = new Array(sh.getLastColumn()).fill('');
     HEADERS.forEach(h => { if (h in v) row[COL(h) - 1] = safe_(v[h]); });
