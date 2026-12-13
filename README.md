@@ -41,6 +41,7 @@
 |---|---|---|---|
 | `XG2515` | 新光國小 | `utm_source=flyer_xinguang` | 每位孩子折 NT$150（800 → 650） |
 | `ZX2515` | 正興國小 | `utm_source=flyer_zhengxing` | 每位孩子折 NT$150（800 → 650）（12/11 加入） |
+| `FM2515` | 飛米樂高 | `utm_source=flyer_feimi` | 每位孩子折 NT$150（800 → 650）（12/13 加入） |
 | `JONA15` | 強納生 | `utm_source=flyer_jonathan` | 每位孩子折 NT$150（800 → 650） |
 
 - 家長在報名表每位孩子的「優惠碼」欄手動輸入；不分大小寫、空格（含全形）會自動忽略。不輸入就是 NT$800。
@@ -59,6 +60,7 @@
 |---|---|
 | 新光國小傳單 | `https://weiyan-xmas-2026.pages.dev/?utm_source=flyer_xinguang` |
 | 正興國小傳單 | `https://weiyan-xmas-2026.pages.dev/?utm_source=flyer_zhengxing` |
+| 飛米樂高（傳單或訊息） | `https://weiyan-xmas-2026.pages.dev/?utm_source=flyer_feimi` |
 | 強納生傳單 | `https://weiyan-xmas-2026.pages.dev/?utm_source=flyer_jonathan` |
 | Facebook 貼文 | `https://weiyan-xmas-2026.pages.dev/?utm_source=fb` |
 | Instagram（個人檔案連結、限動） | `https://weiyan-xmas-2026.pages.dev/?utm_source=ig` |
