@@ -23,6 +23,7 @@ const COUPONS = {
   'XG2515': { name: '新光國小', off: 150 },
   'ZX2515': { name: '正興國小', off: 150 },
   'FM2515': { name: '飛米樂高', off: 150 },
+  'HD2515': { name: '河堤國小', off: 150 },
   'JONA15': { name: '強納生', off: 150 }
 };
 const MAX_KIDS = 4;         // 一次最多替幾位孩子報名
